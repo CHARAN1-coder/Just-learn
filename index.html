@@ -1,0 +1,114 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Just Learn</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <style>
+    body {
+      background-color: #f4f6f8;
+      font-family: "Inter", sans-serif;
+    }
+    .dark {
+      background-color: #0d1117;
+      color: #e6edf3;
+    }
+  </style>
+</head>
+<body class="min-h-screen flex flex-col items-center p-4">
+
+  <header class="text-center mb-6">
+    <h1 class="text-3xl font-bold text-blue-600">📘 Just Learn</h1>
+    <p class="text-gray-500">Track your learning, set goals & grow smarter!</p>
+  </header>
+
+  <!-- Add Subject -->
+  <div class="w-full max-w-md bg-white shadow-lg rounded-lg p-4 dark:bg-[#161b22]">
+    <form id="subjectForm" class="space-y-3">
+      <input id="subjectName" type="text" placeholder="Enter subject name" class="w-full p-2 border rounded-md dark:bg-[#0d1117]" required>
+      <textarea id="topicDetails" placeholder="Enter topic details..." class="w-full p-2 border rounded-md dark:bg-[#0d1117]" required></textarea>
+      <input id="progress" type="number" placeholder="Progress (%)" min="0" max="100" class="w-full p-2 border rounded-md dark:bg-[#0d1117]" required>
+      <button type="submit" class="w-full bg-blue-600 text-white py-2 rounded-md hover:bg-blue-700">Add Subject</button>
+    </form>
+  </div>
+
+  <!-- Subjects List -->
+  <div id="subjectList" class="w-full max-w-md mt-6 space-y-4"></div>
+
+  <!-- Study Timer -->
+  <div class="w-full max-w-md bg-white shadow-lg rounded-lg p-4 mt-6 text-center dark:bg-[#161b22]">
+    <h2 class="text-xl font-semibold mb-3">⏳ Study Timer</h2>
+    <div class="text-3xl font-bold mb-3" id="timerDisplay">00:00</div>
+    <div class="flex justify-center space-x-2">
+      <button id="startTimer" class="bg-green-600 text-white px-3 py-1 rounded-md">Start</button>
+      <button id="stopTimer" class="bg-red-600 text-white px-3 py-1 rounded-md">Stop</button>
+      <button id="resetTimer" class="bg-gray-600 text-white px-3 py-1 rounded-md">Reset</button>
+    </div>
+  </div>
+
+  <!-- Dark Mode -->
+  <button id="darkToggle" class="fixed bottom-4 right-4 bg-yellow-400 text-black px-4 py-2 rounded-full shadow-md">🌙</button>
+
+  <script>
+    const subjectForm = document.getElementById('subjectForm');
+    const subjectList = document.getElementById('subjectList');
+    const darkToggle = document.getElementById('darkToggle');
+
+    // Load saved subjects
+    const subjects = JSON.parse(localStorage.getItem('subjects') || '[]');
+    subjects.forEach(renderSubject);
+
+    subjectForm.addEventListener('submit', (e) => {
+      e.preventDefault();
+      const name = document.getElementById('subjectName').value;
+      const details = document.getElementById('topicDetails').value;
+      const progress = document.getElementById('progress').value;
+      const subject = { name, details, progress };
+      subjects.push(subject);
+      localStorage.setItem('subjects', JSON.stringify(subjects));
+      renderSubject(subject);
+      subjectForm.reset();
+    });
+
+    function renderSubject(subject) {
+      const div = document.createElement('div');
+      div.className = 'bg-white dark:bg-[#161b22] shadow-md p-4 rounded-lg';
+      div.innerHTML = `
+        <h3 class="text-lg font-bold text-blue-600">${subject.name}</h3>
+        <p class="text-gray-600 dark:text-gray-400">${subject.details}</p>
+        <div class="w-full bg-gray-200 dark:bg-gray-700 h-3 rounded-full mt-2">
+          <div class="bg-blue-600 h-3 rounded-full" style="width: ${subject.progress}%"></div>
+        </div>
+        <p class="text-sm text-gray-500 mt-1">${subject.progress}% completed</p>
+      `;
+      subjectList.appendChild(div);
+    }
+
+    // Timer
+    let timerInterval, seconds = 0;
+    const display = document.getElementById('timerDisplay');
+
+    function updateTimer() {
+      const mins = String(Math.floor(seconds / 60)).padStart(2, '0');
+      const secs = String(seconds % 60).padStart(2, '0');
+      display.textContent = `${mins}:${secs}`;
+    }
+
+    document.getElementById('startTimer').addEventListener('click', () => {
+      if (!timerInterval) timerInterval = setInterval(() => { seconds++; updateTimer(); }, 1000);
+    });
+    document.getElementById('stopTimer').addEventListener('click', () => {
+      clearInterval(timerInterval); timerInterval = null;
+    });
+    document.getElementById('resetTimer').addEventListener('click', () => {
+      clearInterval(timerInterval); timerInterval = null; seconds = 0; updateTimer();
+    });
+
+    // Dark Mode
+    darkToggle.addEventListener('click', () => {
+      document.body.classList.toggle('dark');
+    });
+  </script>
+</body>
+</html>
